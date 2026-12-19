@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدار العائلة — Family Orbit</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-2: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(160deg, var(--bg), #0b1120);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.15);
+      border: 1px solid var(--border);
+    }
+    .badge.ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .badge.warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+    .member {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .member-name { font-weight: 700; }
+    .member-role { color: var(--muted); font-size: 0.82rem; }
+    .points { font-weight: 800; color: var(--accent-2); font-size: 1.05rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    input, select, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    input, select {
+      background: var(--card-2);
+      color: var(--text);
+      flex: 1 1 160px;
+    }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+    }
+    button.secondary { background: #334155; color: var(--text); }
+    button.warn { background: var(--accent-2); color: #1f1300; }
+    button.danger { background: var(--danger); color: #fff; }
+    .story {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .log {
+      font-size: 0.88rem;
+      color: var(--muted);
+      max-height: 180px;
+      overflow: auto;
+    }
+    .log div { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>مدار العائلة</h1>
+        <div class="sub">متابعة النقاط والقصص ولوحة تحكم الأب بمزامنة سحابية عبر Firestore</div>
+      </div>
+      <div id="syncBadge" class="badge warn">جاري الاتصال بالسحابة...</div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>أعضاء العائلة والنقاط</h2>
+        <div id="membersList"></div>
+        <div class="row">
+          <input id="newMemberName" type="text" placeholder="اسم فرد جديد (مثال: سارة)" />
+          <select id="newMemberRole">
+            <option value="ابن">ابن</option>
+            <option value="ابنة">ابنة</option>
+            <option value="أب">أب</option>
+            <option value="أم">أم</option>
+          </select>
+          <button id="addMemberBtn" type="button">إضافة</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>لوحة تحكم الأب — إدارة النقاط</h2>
+        <div class="row">
+          <select id="targetMember"></select>
+          <input id="deltaPoints" type="number" value="10" step="5" />
+        </div>
+        <div class="row">
+          <button id="addPointsBtn" type="button">إضافة نقاط</button>
+          <button id="subPointsBtn" class="warn" type="button">خصم نقاط</button>
+          <button id="resetAllBtn" class="danger" type="button">تصفير النقاط</button>
+        </div>
+        <div class="sub" style="margin-top:12px;">آخر التحديثات:</div>
+        <div id="activityLog" class="log"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>القصص والتحديات</h2>
+      <div id="storiesList"></div>
+      <div class="row">
+        <input id="newStoryTitle" type="text" placeholder="عنوان قصة أو مهمة جديدة" />
+        <button id="addStoryBtn" class="secondary" type="button">إضافة قصة</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBLeVGy52f6YMZTYLkWHKxHcVXDdQs4cu0",
+      authDomain: "madar-family.firebaseapp.com",
+      projectId: "madar-family",
+      storageBucket: "madar-family.firebasestorage.app",
+      messagingSenderId: "692806843622",
+      appId: "1:692806843622:web:57d2e9fef4271314ed8f27",
+      measurementId: "G-83X0SGB4X4"
+    };
+
+    const LOCAL_KEY = "madar_family_state_v1";
+    const DOC_REF_PATH = ["madar_family", "main_state"];
+
+    const initialState = {
+      members: [
+        { id: "m1", name: "الابن", role: "ابن", points: 20 },
+        { id: "m2", name: "الابنة", role: "ابنة", points: 25 }
+      ],
+      stories: [
+        { id: "s1", title: "قراءة فصل من القصة اليومية", completed: false },
+        { id: "s2", title: "ترتيب المكتب بعد المذاكرة", completed: false }
+      ],
+      logs: ["تم تهيئة مدار العائلة."]
+    };
+
+    let state = loadLocal();
+    let db = null;
+    let stateDocRef = null;
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        return raw ? { ...initialState, ...JSON.parse(raw) } : structuredClone(initialState);
+      } catch {
+        return structuredClone(initialState);
+      }
+    }
+
+    function saveLocal(nextState) {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(nextState));
+      } catch {}
+    }
+
+    function setBadge(text, type) {
+      const el = document.getElementById("syncBadge");
+      el.textContent = text;
+      el.className = `badge ${type}`;
+    }
+
+    function pushLog(msg) {
+      const time = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+      state.logs = [`${time} — ${msg}`, ...(state.logs || [])].slice(0, 20);
+    }
+
+    async function persistState(logMsg) {
+      if (logMsg) pushLog(logMsg);
+      saveLocal(state);
+      render();
+      if (stateDocRef) {
+        try {
+          await setDoc(stateDocRef, state, { merge: true });
+          setBadge("متصل بالسحابة", "ok");
+        } catch (err) {
+          console.error(err);
+          setBadge("وضع محلي (تعذر الحفظ السحابي)", "warn");
+        }
+      }
+    }
+
+    function render() {
+      const membersList = document.getElementById("membersList");
+      const targetSelect = document.getElementById("targetMember");
+      const prevTarget = targetSelect.value;
+
+      membersList.innerHTML = state.members.map((m) => `
+        <div class="member">
+          <div>
+            <div class="member-name">${escapeHtml(m.name)}</div>
+            <div class="member-role">${escapeHtml(m.role)}</div>
+          </div>
+          <div class="points">${Number(m.points || 0)} نقطة</div>
+        </div>
+      `).join("");
+
+      targetSelect.innerHTML = state.members.map((m) =>
+        `<option value="${m.id}">${escapeHtml(m.name)}</option>`
+      ).join("");
+      if (prevTarget && state.members.some((m) => m.id === prevTarget)) {
+        targetSelect.value = prevTarget;
+      }
+
+      const storiesList = document.getElementById("storiesList");
+      storiesList.innerHTML = state.stories.map((s) => `
+        <div class="story">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" ${s.completed ? "checked" : ""} data-story-id="${s.id}" />
+            <span style="${s.completed ? "text-decoration:line-through;color:#94a3b8;" : ""}">${escapeHtml(s.title)}</span>
+          </label>
+        </div>
+      `).join("");
+
+      document.getElementById("activityLog").innerHTML = (state.logs || [])
+        .map((item) => `<div>${escapeHtml(item)}</div>`).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    document.getElementById("addMemberBtn").addEventListener("click", async () => {
+      const nameInput = document.getElementById("newMemberName");
+      const roleSelect = document.getElementById("newMemberRole");
+      const name = nameInput.value.trim();
+      if (!name) return;
+      state.members.push({
+        id: "m_" + Date.now(),
+        name,
+        role: roleSelect.value,
+        points: 0
+      });
+      nameInput.value = "";
+      await persistState(`إضافة ${name}`);
+    });
+
+    async function adjustPoints(sign) {
+      const id = document.getElementById("targetMember").value;
+      const delta = Number(document.getElementById("deltaPoints").value || 0) * sign;
+      const member = state.members.find((m) => m.id === id);
+      if (!member) return;
+      member.points = Math.max(0, Number(member.points || 0) + delta);
+      await persistState(`${delta >= 0 ? "+" : ""}${delta} نقطة لـ ${member.name}`);
+    }
+
+    document.getElementById("addPointsBtn").addEventListener("click", () => adjustPoints(1));
+    document.getElementById("subPointsBtn").addEventListener("click", () => adjustPoints(-1));
+
+    document.getElementById("resetAllBtn").addEventListener("click", async () => {
+      state.members = state.members.map((m) => ({ ...m, points: 0 }));
+      await persistState("تصفير نقاط جميع الأعضاء");
+    });
+
+    document.getElementById("addStoryBtn").addEventListener("click", async () => {
+      const input = document.getElementById("newStoryTitle");
+      const title = input.value.trim();
+      if (!title) return;
+      state.stories.push({ id: "s_" + Date.now(), title, completed: false });
+      input.value = "";
+      await persistState(`إضافة قصة: ${title}`);
+    });
+
+    document.getElementById("storiesList").addEventListener("change", async (e) => {
+      const id = e.target?.dataset?.storyId;
+      if (!id) return;
+      const story = state.stories.find((s) => s.id === id);
+      if (!story) return;
+      story.completed = Boolean(e.target.checked);
+      await persistState(`${story.completed ? "إكمال" : "إعادة فتح"} قصة: ${story.title}`);
+    });
+
+    async function initCloud() {
+      try {
+        const app = initializeApp(DEFAULT_FIREBASE_CONFIG);
+        db = getFirestore(app);
+        stateDocRef = doc(db, DOC_REF_PATH[0], DOC_REF_PATH[1]);
+
+        const snap = await getDoc(stateDocRef);
+        if (!snap.exists()) {
+          await setDoc(stateDocRef, state);
+        }
+
+        onSnapshot(
+          stateDocRef,
+          (docSnap) => {
+            if (docSnap.exists()) {
+              state = { ...initialState, ...docSnap.data() };
+              saveLocal(state);
+              render();
+            }
+            setBadge("متصل بالسحابة", "ok");
+          },
+          (err) => {
+            console.error(err);
+            setBadge("تعذر الاتصال بـ Firestore", "warn");
+          }
+        );
+      } catch (err) {
+        console.error(err);
+        setBadge("وضع محلي فقط", "warn");
+      }
+    }
+
+    render();
+    initCloud();
+  </script>
+</body>
+</html>
