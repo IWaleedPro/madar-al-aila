@@ -25,100 +25,49 @@
       min-height: 100vh;
       padding: 20px;
     }
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1020px; margin: 0 auto; }
     header {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 20px; margin-bottom: 18px;
     }
     h1 { margin: 0; font-size: 1.35rem; }
     .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      background: rgba(148, 163, 184, 0.15);
-      border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
+      border-radius: 999px; font-size: 0.88rem; font-weight: 600;
+      background: rgba(148, 163, 184, 0.15); border: 1px solid var(--border);
     }
     .badge.ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
     .badge.warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
     .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
-    .member {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+    .member, .visa-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 10px;
     }
     .member-name { font-weight: 700; }
     .member-role { color: var(--muted); font-size: 0.82rem; }
     .points { font-weight: 800; color: var(--accent-2); font-size: 1.05rem; }
+    .visa-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #0b1120; padding: 4px 8px; border-radius: 8px; font-size: 0.85rem; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     input, select, button {
-      font: inherit;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      padding: 10px 12px;
+      font: inherit; border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px;
     }
-    input, select {
-      background: var(--card-2);
-      color: var(--text);
-      flex: 1 1 160px;
-    }
-    button {
-      cursor: pointer;
-      background: var(--accent);
-      color: #052e16;
-      font-weight: 700;
-      border: none;
-    }
+    input, select { background: var(--card-2); color: var(--text); flex: 1 1 160px; }
+    button { cursor: pointer; background: var(--accent); color: #052e16; font-weight: 700; border: none; }
     button.secondary { background: #334155; color: var(--text); }
     button.warn { background: var(--accent-2); color: #1f1300; }
     button.danger { background: var(--danger); color: #fff; }
-    .story {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-    .log {
-      font-size: 0.88rem;
-      color: var(--muted);
-      max-height: 180px;
-      overflow: auto;
-    }
+    .story { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .log { font-size: 0.88rem; color: var(--muted); max-height: 180px; overflow: auto; }
     .log div { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .hidden { display: none !important; }
+    .pill-off { color: #fca5a5; font-size: 0.82rem; }
+    .pill-on { color: #6ee7b7; font-size: 0.82rem; }
   </style>
 </head>
 <body>
@@ -126,62 +75,113 @@
     <header>
       <div>
         <h1>مدار العائلة</h1>
-        <div class="sub">متابعة النقاط والقصص ولوحة تحكم الأب بمزامنة سحابية عبر Firestore</div>
+        <div id="sessionSub" class="sub">بوابة الدخول بالبيزور ولوحة تحكم الأدمن</div>
       </div>
-      <div id="syncBadge" class="badge warn">جاري الاتصال بالسحابة...</div>
+      <div class="header-actions">
+        <div id="syncBadge" class="badge warn">جاري الاتصال بالسحابة...</div>
+        <button id="switchUserBtn" class="secondary hidden" type="button">تبديل الحساب / خروج</button>
+      </div>
     </header>
 
-    <div class="grid">
-      <section class="card">
-        <h2>أعضاء العائلة والنقاط</h2>
-        <div id="membersList"></div>
+    <!-- بوابة الدخول -->
+    <section id="lobbyView" class="grid">
+      <div class="card">
+        <h2>دخول عضو (بالبيزور)</h2>
+        <div class="sub">أدخل رمز البيزور الذي أنشأه الأدمن لفتح واجهتك الخاصة.</div>
         <div class="row">
-          <input id="newMemberName" type="text" placeholder="اسم فرد جديد (مثال: سارة)" />
-          <select id="newMemberRole">
-            <option value="ابن">ابن</option>
-            <option value="ابنة">ابنة</option>
-            <option value="أب">أب</option>
-            <option value="أم">أم</option>
-          </select>
-          <button id="addMemberBtn" type="button">إضافة</button>
+          <input id="visaInput" type="text" placeholder="مثال: VISA-4821" autocomplete="off" />
+          <button id="loginVisaBtn" type="button">دخول</button>
         </div>
-      </section>
+        <div id="lobbyMsg" class="sub" style="margin-top:8px;"></div>
+      </div>
 
-      <section class="card">
-        <h2>لوحة تحكم الأب — إدارة النقاط</h2>
+      <div class="card">
+        <h2>دخول الأدمن (الأب)</h2>
+        <div class="sub">إدارة الأعضاء، إنشاء البيزور، تعديل النقاط، وتصفيرها.</div>
         <div class="row">
-          <select id="targetMember"></select>
-          <input id="deltaPoints" type="number" value="10" step="5" />
+          <input id="adminPinInput" type="password" placeholder="رمز PIN للأدمن (الافتراضي: 1234)" />
+          <button id="loginAdminBtn" class="warn" type="button">دخول الأدمن</button>
         </div>
-        <div class="row">
-          <button id="addPointsBtn" type="button">إضافة نقاط</button>
-          <button id="subPointsBtn" class="warn" type="button">خصم نقاط</button>
-          <button id="resetAllBtn" class="danger" type="button">تصفير النقاط</button>
-        </div>
-        <div class="sub" style="margin-top:12px;">آخر التحديثات:</div>
-        <div id="activityLog" class="log"></div>
-      </section>
-    </div>
+        <div id="adminMsg" class="sub" style="margin-top:8px;"></div>
+      </div>
+    </section>
 
-    <section class="card">
-      <h2>القصص والتحديات</h2>
-      <div id="storiesList"></div>
-      <div class="row">
-        <input id="newStoryTitle" type="text" placeholder="عنوان قصة أو مهمة جديدة" />
-        <button id="addStoryBtn" class="secondary" type="button">إضافة قصة</button>
+    <!-- واجهة العضو -->
+    <section id="memberView" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>بطاقة العضو</h2>
+          <div id="memberCard"></div>
+        </div>
+        <div class="card">
+          <h2>ترتيب العائلة</h2>
+          <div id="leaderboardList"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>قصصي ومهامي</h2>
+        <div id="memberStoriesList"></div>
+      </div>
+    </section>
+
+    <!-- واجهة الأدمن -->
+    <section id="adminView" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>إدارة النقاط</h2>
+          <div class="row">
+            <select id="targetMember"></select>
+            <input id="deltaPoints" type="number" value="10" step="5" />
+          </div>
+          <div class="row">
+            <button id="addPointsBtn" type="button">إضافة نقاط</button>
+            <button id="subPointsBtn" class="warn" type="button">خصم نقاط</button>
+            <button id="resetAllBtn" class="danger" type="button">تصفير النقاط</button>
+          </div>
+          <div class="sub" style="margin-top:12px;">آخر التحديثات:</div>
+          <div id="activityLog" class="log"></div>
+        </div>
+
+        <div class="card">
+          <h2>إنشاء بيزور لعضو جديد</h2>
+          <div class="row">
+            <input id="newMemberName" type="text" placeholder="اسم العضو (مثال: سارة)" />
+            <select id="newMemberRole">
+              <option value="ابن">ابن</option>
+              <option value="ابنة">ابنة</option>
+              <option value="أم">أم</option>
+            </select>
+          </div>
+          <div class="row">
+            <input id="newMemberVisa" type="text" placeholder="رمز البيزور (اتركه لتوليده تلقائياً)" />
+            <button id="addMemberBtn" type="button">إصدار بيزور</button>
+          </div>
+          <div class="row" style="margin-top:16px;">
+            <input id="newAdminPin" type="password" placeholder="تغيير رمز PIN للأدمن" />
+            <button id="changeAdminPinBtn" class="secondary" type="button">حفظ PIN</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>سجل البيزور والأعضاء</h2>
+        <div id="visaList"></div>
+      </div>
+
+      <div class="card">
+        <h2>القصص والتحديات</h2>
+        <div id="adminStoriesList"></div>
+        <div class="row">
+          <input id="newStoryTitle" type="text" placeholder="عنوان قصة أو مهمة جديدة" />
+          <button id="addStoryBtn" class="secondary" type="button">إضافة قصة</button>
+        </div>
       </div>
     </section>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBLeVGy52f6YMZTYLkWHKxHcVXDdQs4cu0",
@@ -193,23 +193,35 @@
       measurementId: "G-83X0SGB4X4"
     };
 
-    const LOCAL_KEY = "madar_family_state_v1";
+    const LOCAL_KEY = "madar_family_state_v2";
+    const SESSION_KEY = "madar_family_session_v2";
     const DOC_REF_PATH = ["madar_family", "main_state"];
 
+    async function sha256(text) {
+      const buf = new TextEncoder().encode(String(text).trim());
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function genVisaCode() {
+      return "VISA-" + Math.floor(1000 + Math.random() * 9000);
+    }
+
     const initialState = {
+      adminPinHash: null,
       members: [
-        { id: "m1", name: "الابن", role: "ابن", points: 20 },
-        { id: "m2", name: "الابنة", role: "ابنة", points: 25 }
+        { id: "m1", name: "الابن", role: "ابن", points: 20, visa: "VISA-1001", active: true },
+        { id: "m2", name: "الابنة", role: "ابنة", points: 25, visa: "VISA-1002", active: true }
       ],
       stories: [
         { id: "s1", title: "قراءة فصل من القصة اليومية", completed: false },
         { id: "s2", title: "ترتيب المكتب بعد المذاكرة", completed: false }
       ],
-      logs: ["تم تهيئة مدار العائلة."]
+      logs: ["تم تهيئة مدار العائلة بنظام البيزور."]
     };
 
     let state = loadLocal();
-    let db = null;
+    let session = loadSession();
     let stateDocRef = null;
 
     function loadLocal() {
@@ -220,11 +232,18 @@
         return structuredClone(initialState);
       }
     }
-
-    function saveLocal(nextState) {
+    function saveLocal(next) {
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(next)); } catch {}
+    }
+    function loadSession() {
+      try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); } catch { return null; }
+    }
+    function saveSession(next) {
       try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(nextState));
+        if (next) sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
+        else sessionStorage.removeItem(SESSION_KEY);
       } catch {}
+      session = next;
     }
 
     function setBadge(text, type) {
@@ -232,10 +251,14 @@
       el.textContent = text;
       el.className = `badge ${type}`;
     }
-
     function pushLog(msg) {
       const time = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
-      state.logs = [`${time} — ${msg}`, ...(state.logs || [])].slice(0, 20);
+      state.logs = [`${time} — ${msg}`, ...(state.logs || [])].slice(0, 25);
+    }
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
     }
 
     async function persistState(logMsg) {
@@ -254,62 +277,179 @@
     }
 
     function render() {
-      const membersList = document.getElementById("membersList");
-      const targetSelect = document.getElementById("targetMember");
-      const prevTarget = targetSelect.value;
+      const lobby = document.getElementById("lobbyView");
+      const memberView = document.getElementById("memberView");
+      const adminView = document.getElementById("adminView");
+      const switchBtn = document.getElementById("switchUserBtn");
+      const sub = document.getElementById("sessionSub");
 
-      membersList.innerHTML = state.members.map((m) => `
+      if (!session) {
+        lobby.classList.remove("hidden");
+        memberView.classList.add("hidden");
+        adminView.classList.add("hidden");
+        switchBtn.classList.add("hidden");
+        sub.textContent = "بوابة الدخول بالبيزور ولوحة تحكم الأدمن";
+        return;
+      }
+
+      switchBtn.classList.remove("hidden");
+      lobby.classList.add("hidden");
+
+      if (session.role === "admin") {
+        adminView.classList.remove("hidden");
+        memberView.classList.add("hidden");
+        sub.textContent = "وضع الأدمن — إدارة البيزور والنقاط";
+        renderAdmin();
+      } else {
+        const current = state.members.find((m) => m.id === session.memberId && m.active !== false);
+        if (!current) {
+          saveSession(null);
+          render();
+          return;
+        }
+        memberView.classList.remove("hidden");
+        adminView.classList.add("hidden");
+        sub.textContent = `دخول العضو: ${current.name} (${current.visa})`;
+        renderMember(current);
+      }
+    }
+
+    function renderMember(current) {
+      document.getElementById("memberCard").innerHTML = `
         <div class="member">
           <div>
-            <div class="member-name">${escapeHtml(m.name)}</div>
-            <div class="member-role">${escapeHtml(m.role)}</div>
+            <div class="member-name">${escapeHtml(current.name)}</div>
+            <div class="member-role">${escapeHtml(current.role)} • بيزور: <span class="visa-code">${escapeHtml(current.visa)}</span></div>
           </div>
+          <div class="points">${Number(current.points || 0)} نقطة</div>
+        </div>
+      `;
+
+      const sorted = [...state.members].sort((a, b) => (b.points || 0) - (a.points || 0));
+      document.getElementById("leaderboardList").innerHTML = sorted.map((m, idx) => `
+        <div class="member">
+          <div><span class="member-name">#${idx + 1} ${escapeHtml(m.name)}</span></div>
           <div class="points">${Number(m.points || 0)} نقطة</div>
         </div>
       `).join("");
 
-      targetSelect.innerHTML = state.members.map((m) =>
-        `<option value="${m.id}">${escapeHtml(m.name)}</option>`
-      ).join("");
-      if (prevTarget && state.members.some((m) => m.id === prevTarget)) {
-        targetSelect.value = prevTarget;
-      }
+      document.getElementById("memberStoriesList").innerHTML = renderStoriesHtml(true);
+    }
 
-      const storiesList = document.getElementById("storiesList");
-      storiesList.innerHTML = state.stories.map((s) => `
+    function renderStoriesHtml(allowToggle) {
+      return state.stories.map((s) => `
         <div class="story">
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-            <input type="checkbox" ${s.completed ? "checked" : ""} data-story-id="${s.id}" />
+          <label style="display:flex;align-items:center;gap:10px;cursor:${allowToggle ? "pointer" : "default"};">
+            <input type="checkbox" ${s.completed ? "checked" : ""} ${allowToggle ? "" : "disabled"} data-story-id="${s.id}" />
             <span style="${s.completed ? "text-decoration:line-through;color:#94a3b8;" : ""}">${escapeHtml(s.title)}</span>
           </label>
         </div>
       `).join("");
-
-      document.getElementById("activityLog").innerHTML = (state.logs || [])
-        .map((item) => `<div>${escapeHtml(item)}</div>`).join("");
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+    function renderAdmin() {
+      const select = document.getElementById("targetMember");
+      const prev = select.value;
+      select.innerHTML = state.members.map((m) => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join("");
+      if (prev && state.members.some((m) => m.id === prev)) select.value = prev;
+
+      document.getElementById("visaList").innerHTML = state.members.map((m) => `
+        <div class="visa-row">
+          <div>
+            <div class="member-name">${escapeHtml(m.name)} <span class="member-role">(${escapeHtml(m.role)})</span></div>
+            <div class="member-role">
+              البيزور: <span class="visa-code">${escapeHtml(m.visa)}</span> •
+              <span class="${m.active !== false ? "pill-on" : "pill-off"}">${m.active !== false ? "نشط" : "موقوف"}</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <div class="points">${Number(m.points || 0)} نقطة</div>
+            <button class="secondary" data-toggle-visa="${m.id}" type="button">${m.active !== false ? "إيقاف" : "تفعيل"}</button>
+            <button class="warn" data-rotate-visa="${m.id}" type="button">تجديد البيزور</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("adminStoriesList").innerHTML = renderStoriesHtml(false);
+      document.getElementById("activityLog").innerHTML = (state.logs || []).map((l) => `<div>${escapeHtml(l)}</div>`).join("");
     }
+
+    document.getElementById("loginVisaBtn").addEventListener("click", () => {
+      const code = document.getElementById("visaInput").value.trim().toUpperCase();
+      const msg = document.getElementById("lobbyMsg");
+      const found = state.members.find((m) => String(m.visa || "").toUpperCase() === code);
+      if (!found) {
+        msg.textContent = "رمز البيزور غير صحيح.";
+        return;
+      }
+      if (found.active === false) {
+        msg.textContent = "هذا البيزور موقوف حالياً من قبل الأدمن.";
+        return;
+      }
+      msg.textContent = "";
+      saveSession({ role: "member", memberId: found.id });
+      render();
+    });
+
+    document.getElementById("loginAdminBtn").addEventListener("click", async () => {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const msg = document.getElementById("adminMsg");
+      const expectedHash = state.adminPinHash || await sha256("1234");
+      if ((await sha256(pin)) !== expectedHash) {
+        msg.textContent = "رمز PIN غير صحيح.";
+        return;
+      }
+      if (!state.adminPinHash) {
+        state.adminPinHash = expectedHash;
+        await persistState("تثبيت رمز PIN الافتراضي للأدمن");
+      }
+      msg.textContent = "";
+      document.getElementById("adminPinInput").value = "";
+      saveSession({ role: "admin" });
+      render();
+    });
+
+    document.getElementById("switchUserBtn").addEventListener("click", () => {
+      saveSession(null);
+      render();
+    });
 
     document.getElementById("addMemberBtn").addEventListener("click", async () => {
       const nameInput = document.getElementById("newMemberName");
       const roleSelect = document.getElementById("newMemberRole");
+      const visaInput = document.getElementById("newMemberVisa");
       const name = nameInput.value.trim();
       if (!name) return;
-      state.members.push({
-        id: "m_" + Date.now(),
-        name,
-        role: roleSelect.value,
-        points: 0
-      });
+      const visa = (visaInput.value.trim() || genVisaCode()).toUpperCase();
+      state.members.push({ id: "m_" + Date.now(), name, role: roleSelect.value, points: 0, visa, active: true });
       nameInput.value = "";
-      await persistState(`إضافة ${name}`);
+      visaInput.value = "";
+      await persistState(`إصدار بيزور ${visa} للعضو ${name}`);
+    });
+
+    document.getElementById("changeAdminPinBtn").addEventListener("click", async () => {
+      const input = document.getElementById("newAdminPin");
+      const pin = input.value.trim();
+      if (pin.length < 4) return;
+      state.adminPinHash = await sha256(pin);
+      input.value = "";
+      await persistState("تحديث رمز PIN للأدمن");
+    });
+
+    document.getElementById("visaList").addEventListener("click", async (e) => {
+      const toggleId = e.target?.dataset?.toggleVisa;
+      const rotateId = e.target?.dataset?.rotateVisa;
+      if (toggleId) {
+        const m = state.members.find((x) => x.id === toggleId);
+        if (!m) return;
+        m.active = m.active === false ? true : false;
+        await persistState(`${m.active ? "تفعيل" : "إيقاف"} بيزور ${m.name}`);
+      } else if (rotateId) {
+        const m = state.members.find((x) => x.id === rotateId);
+        if (!m) return;
+        m.visa = genVisaCode();
+        await persistState(`تجديد بيزور ${m.name} إلى ${m.visa}`);
+      }
     });
 
     async function adjustPoints(sign) {
@@ -323,7 +463,6 @@
 
     document.getElementById("addPointsBtn").addEventListener("click", () => adjustPoints(1));
     document.getElementById("subPointsBtn").addEventListener("click", () => adjustPoints(-1));
-
     document.getElementById("resetAllBtn").addEventListener("click", async () => {
       state.members = state.members.map((m) => ({ ...m, points: 0 }));
       await persistState("تصفير نقاط جميع الأعضاء");
@@ -338,7 +477,7 @@
       await persistState(`إضافة قصة: ${title}`);
     });
 
-    document.getElementById("storiesList").addEventListener("change", async (e) => {
+    document.getElementById("memberStoriesList").addEventListener("change", async (e) => {
       const id = e.target?.dataset?.storyId;
       if (!id) return;
       const story = state.stories.find((s) => s.id === id);
@@ -350,7 +489,7 @@
     async function initCloud() {
       try {
         const app = initializeApp(DEFAULT_FIREBASE_CONFIG);
-        db = getFirestore(app);
+        const db = getFirestore(app);
         stateDocRef = doc(db, DOC_REF_PATH[0], DOC_REF_PATH[1]);
 
         const snap = await getDoc(stateDocRef);
